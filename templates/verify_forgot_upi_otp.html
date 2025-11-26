@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="otp-card">
+
+    <h2 class="otp-title">📩 Verify OTP</h2>
+    <p class="otp-sub">We sent an OTP to <b>{{ email_hint }}</b></p>
+
+    <form method="POST" action="/verify_forgot_upi_pin">
+
+        <div class="otp-inputs">
+            <input type="text" name="o1" maxlength="1" class="otp-box" required>
+            <input type="text" name="o2" maxlength="1" class="otp-box" required>
+            <input type="text" name="o3" maxlength="1" class="otp-box" required>
+            <input type="text" name="o4" maxlength="1" class="otp-box" required>
+            <input type="text" name="o5" maxlength="1" class="otp-box" required>
+            <input type="text" name="o6" maxlength="1" class="otp-box" required>
+        </div>
+
+        <input type="hidden" id="otp_final" name="otp">
+
+        <button class="btn-primary" type="submit">Verify & Reset UPI PIN</button>
+
+        <p class="resend-text">Resend OTP in <span id="timer">30</span>s</p>
+    </form>
+</div>
+
+<script>
+    // Auto-focus OTP inputs
+    const boxes = document.querySelectorAll('.otp-box');
+    boxes.forEach((box, index) => {
+        box.addEventListener('keyup', () => {
+            if (box.value.length === 1 && index < boxes.length - 1) {
+                boxes[index + 1].focus();
+            }
+        });
+    });
+
+    // Merge OTP before submit
+    function collectOTP() {
+        let otp = "";
+        boxes.forEach(b => otp += b.value);
+        document.getElementById("otp_final").value = otp;
+    }
+
+    document.querySelector("form").addEventListener("submit", collectOTP);
+
+    // Timer logic
+    let timeLeft = 30;
+    let timer = document.getElementById("timer");
+
+    let countdown = setInterval(() => {
+        timeLeft--;
+        timer.textContent = timeLeft;
+
+        if (timeLeft <= 0) {
+            clearInterval(countdown);
+            timer.innerHTML = "<a href='/forgot_upi_pin'>Resend OTP</a>";
+        }
+    }, 1000);
+</script>
+
+<style>
+    .otp-card {
+        max-width: 400px;
+        margin: 40px auto;
+        padding: 25px;
+        background: #fff;
+        border-radius: 14px;
+        box-shadow: 0 7px 20px rgba(0,0,0,0.12);
+        text-align: center;
+    }
+    .otp-title {
+        margin-bottom: 5px;
+        font-size: 24px;
+        font-weight: bold;
+    }
+    .otp-sub {
+        font-size: 14px;
+        color: #555;
+        margin-bottom: 20px;
+    }
+
+    /* OTP Boxes */
+    .otp-inputs {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+    }
+    .otp-box {
+        width: 45px;
+        height: 55px;
+        font-size: 22px;
+        text-align: center;
+        border: 2px solid #ccc;
+        border-radius: 10px;
+        outline: none;
+        transition: 0.2s;
+    }
+    .otp-box:focus {
+        border-color: #0052cc;
+        box-shadow: 0 0 6px rgba(0,82,204,0.4);
+    }
+
+    .resend-text {
+        margin-top: 15px;
+        font-size: 14px;
+        color: #333;
+    }
+    .resend-text a {
+        color: #0052cc;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .btn-primary {
+        width: 100%;
+        padding: 12px;
+        font-size: 16px;
+        border: none;
+        color: #fff;
+        background: #0052cc;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .btn-primary:hover {
+        background: #003d99;
+    }
+</style>
+
+{% endblock %}
